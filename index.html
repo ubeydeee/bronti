@@ -134,6 +134,52 @@ button{font:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
 #fade .ic svg{width:100px;height:100px}
 #fade b{color:#fff;font-size:44px;font-weight:800;line-height:1.1;text-shadow:0 4px 0 #0003;text-align:center;padding:0 16px}
 @keyframes pulse{50%{box-shadow:0 6px 0 #c98a00,0 0 0 16px #ffd23f22}}
+
+/* ---- phones: everything has to fit ---- */
+#start .cmds p{margin:4px 0;font-size:15px}
+#start .cmds+.cmds{margin-top:10px}
+.pm .close{position:sticky;bottom:0}
+@media (max-width:560px),(max-height:480px){
+  #pz{width:64px;height:64px}
+  #start{padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  #start h1{font-size:min(19vw,13vh,84px);margin-bottom:min(18px,2.5vh)}
+  #play{width:min(124px,19vh);height:min(124px,19vh)}
+  #play svg{width:46%;height:46%;margin-left:8%}
+  #load{margin-top:12px;font-size:16px}
+  #ear{width:56px;height:56px;left:calc(8px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));box-shadow:0 4px 0 #5a9a3a,0 6px 14px #0003}
+  #ear svg{width:34px;height:34px}
+  #tray,#toys{gap:4px;padding:4px;box-shadow:0 4px 0 #5a9a3a,0 6px 14px #0003}
+  #tray button,#toys button{width:46px;height:46px}
+  #tray svg,#toys svg{width:35px;height:35px}
+  #tray{right:calc(8px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom))}
+  #scn{right:calc(8px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));gap:4px;padding:4px}
+  #scn button{width:44px;height:44px}
+  #scn button svg{width:30px;height:30px}
+  #love{top:calc(8px + env(safe-area-inset-top));padding:4px 8px;gap:2px}
+  #love svg{width:24px;height:24px}
+  #cap,#lyr{top:calc(46px + env(safe-area-inset-top))}
+  #lock h2{font-size:32px}
+  #lyr{width:max-content}
+}
+@media (max-width:560px) and (min-height:481px){
+  #toys{flex-direction:row;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom))}
+  #scn{flex-direction:row}
+  #love{left:calc(8px + env(safe-area-inset-left));top:calc(18px + env(safe-area-inset-top));transform:none;animation:none!important}
+  #cap,#lyr{top:calc(68px + env(safe-area-inset-top))}
+  #toast{bottom:calc(142px + env(safe-area-inset-bottom))}
+  #quiz{bottom:calc(70px + env(safe-area-inset-bottom))}
+}
+@media (max-height:480px){
+  #toys{flex-direction:row;left:calc(74px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom))}
+  #quiz{top:auto;bottom:calc(10px + env(safe-area-inset-bottom))}
+  #toast{bottom:calc(78px + env(safe-area-inset-bottom))}
+  #start .infos{display:flex;gap:10px;align-items:flex-start;max-width:640px;margin:0 auto}
+  #start .infos .cmds{flex:1;margin-top:8px}
+  #start .cmds summary{font-size:16px}
+}
+@media (max-height:480px) and (max-width:620px){
+  #tray button,#toys button{width:40px;height:40px}#tray,#toys{gap:2px}
+}
 @media (prefers-reduced-motion:reduce){#ear.on,#play,#start h1 span{animation:none}}
 </style>
 <script type="importmap">
@@ -186,13 +232,15 @@ button{font:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
       <svg viewBox="0 0 40 40"><path d="M8 4L36 20L8 36Z" fill="#1f2d27" stroke="#1f2d27" stroke-width="4" stroke-linejoin="round"/></svg>
     </button>
     <p id="load">Bronti geliyor…</p>
-    <div class="note">
+    <div class="infos">
+    <details class="cmds">
+      <summary>💡 Nasıl oynanır?</summary>
       <p>Telefonun sessiz modunu kapatın, sesi açın.</p>
       <p>Kulak düğmesine basınca Bronti sizi dinler. Linki Safari'de açın.</p>
       <p>Çiftliğe ya da ormana gitmek için sağ üstteki düğmelere basın veya "hadi çiftliğe gidelim", "ormana gidelim", "eve gidelim" deyin.</p>
-      <p>Soldaki düğmeler: baloncuk, top, banyo, oyunlar, hava durumu ve uyku zamanı. "Şarkı söyle", "su iç", "top oyna", "banyo yap" da diyebilirsiniz.</p>
+      <p>Oyuncak düğmeleri: baloncuk, top, banyo, oyunlar, hava durumu ve uyku zamanı. "Şarkı söyle", "su iç", "top oyna", "banyo yap" da diyebilirsiniz.</p>
       <p>Ebeveyn ayarları: sol üst köşeye 2 saniye basılı tutun.</p>
-    </div>
+    </details>
     <details class="cmds">
       <summary>🗣️ Komutlar: Bronti neleri anlar?</summary>
       <p class="hint">Kulak düğmesine basın ve aşağıdakilerden birini söyleyin. Bronti konuşmaz, hareketle cevap verir.</p>
@@ -214,6 +262,7 @@ button{font:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
       <ul><li>inek · möö</li><li>koyun · kuzu · mee</li><li>domuz</li><li>köpek · hav hav</li><li>atçık · ihaha</li><li>lama</li><li>tilki</li><li>tavşan</li><li>rakun</li><li>panda</li><li>kurt · auuu</li><li>kuş</li><li>ördek</li><li>kelebek</li></ul>
       <p class="hint">Dokunarak da oynayabilirsiniz: çiftlikte ahıra dokununca bir hayvan çıkar, değirmene dokununca kanatlar hızlanır ve un çuvalı düşer. Yağmurda su birikintilerine, karda kardan adama dokunun.</p>
     </details>
+    </div>
   </div>
 </div>
 
@@ -583,7 +632,7 @@ loader.load('assets/bronti3d.glb',g=>{
 ()=>{$('load').textContent='Bronti yüklenemedi. Sayfayı yenileyin.'});
 
 /* ================= layout ================= */
-let portrait=false;const tgt=new THREE.Vector3(),camBase=new THREE.Vector3(),camPanV=new THREE.Vector3(),camLook=new THREE.Vector3();let camPan=0;
+let portrait=false,areaTop=0,areaBot=0;const tgt=new THREE.Vector3(),camBase=new THREE.Vector3(),camPanV=new THREE.Vector3(),camLook=new THREE.Vector3();let camPan=0;
 function layout(){
   const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
   portrait=w/h<.85;
@@ -591,13 +640,25 @@ function layout(){
   tree.position.set(portrait?1.9:3.1,0,portrait?-2.1:-1.5);
   pond.position.set(portrait?-1.25:-3.1,0,portrait?2.7:1.5);
   bush.position.set(portrait?1.55:2.4,0,portrait?2.5:1.7);
-  sunG.position.set(portrait?-2.6:-7,portrait?7.6:7.5,-14);
   tgt.set(portrait?.35:.6,portrait?2:1.6,0);
-  const hh=Math.tan(camera.fov*D/2),W=portrait?2:4.1,H=portrait?2.9:2.65;
-  const dist=Math.max(H/hh,W/(hh*camera.aspect));
-  camera.position.copy(tgt).addScaledVector(new THREE.Vector3(.1,.2,1).normalize(),dist);camera.lookAt(tgt);camera.updateProjectionMatrix();camBase.copy(camera.position);
+  // the scene is framed inside the area the button panels leave free, not the whole screen
+  const phone=w<=560||h<=480;let top=0,bot=0;
+  if(phone){top=portrait?52:6;bot=Math.max(0,h-Math.min($('toys').getBoundingClientRect().top,$('tray').getBoundingClientRect().top)-(portrait?14:8))}
+  const free=Math.max(.4,(h-top-bot)/h);
+  if(phone)tgt.set(portrait?.3:.6,portrait?1.9:1.75,0);
+  const hh=Math.tan(camera.fov*D/2),W=portrait?(phone?2.35:2):4.1,H=portrait?2.9:2.65;
+  const dist=Math.max(H/(hh*free),W/(hh*camera.aspect));
+  if(phone)camera.setViewOffset(w,h,0,(bot-top)/2,w,h);else camera.clearViewOffset();
+  camera.position.copy(tgt).addScaledVector(new THREE.Vector3(.1,.2,1).normalize(),dist);camera.lookAt(tgt);camera.updateProjectionMatrix();camera.updateMatrixWorld();camBase.copy(camera.position);
+  // sun and moon: pinned to a visible spot of the screen, clear of the hidden parent corner
+  {const sx=portrait?(phone?62:w*.2):(phone?112:w*.16),sy=portrait?(phone?112:150):(phone?44:130);
+    const d=new THREE.Vector3(sx/w*2-1,1-sy/h*2,.5).unproject(camera).sub(camera.position).normalize();
+    const R=38,k=(phone?34:46)/h*2*hh*R/1.3;sunG.position.copy(camera.position).addScaledVector(d,R);sunG.scale.setScalar(k)}
+  areaTop=top;areaBot=bot;
 }
-addEventListener('resize',layout);layout();
+let layT;const relayout=()=>{layout();clearTimeout(layT);layT=setTimeout(layout,350)};
+addEventListener('orientationchange',relayout);
+addEventListener('resize',relayout);layout();
 
 /* ================= audio ================= */
 let ac=null,master=null,nbuf=null,quietUntil=0;
@@ -1071,7 +1132,7 @@ function cupMesh(c){const g=new THREE.Group();g.userData.hit='cup';const m=M(c,.
   const band=new THREE.Mesh(new THREE.TorusGeometry(.385,.035,8,32),M('#ffffff',.5));band.rotation.x=Math.PI/2;band.position.y=.22;g.add(band);
   const kn=sph(.1,M('#ffffff',.4),12);kn.position.y=.83;g.add(kn);const hp=hitProxy(.55);hp.position.y=.45;g.add(hp);return g}
 let cupSL=null;const cupRay=new THREE.Raycaster(),cupPl=new THREE.Plane(new THREE.Vector3(0,1,0),0);
-function cupSlots(){if(cupSL)return cupSL;const asp=innerWidth/innerHeight,xs=asp<.8?[-.24,.26,.76]:asp<1.2?[-.42,.06,.54]:[-.4,.05,.5],y=asp<.8?-.5:-.62;
+function cupSlots(){if(cupSL)return cupSL;const asp=innerWidth/innerHeight,xs=asp<.8?(areaBot?[-.55,0,.55]:[-.24,.26,.76]):asp<1.2?[-.42,.06,.54]:[-.4,.05,.5],y=areaBot?-1+2*(areaBot+(asp<.8?.1:.06)*innerHeight)/innerHeight:asp<.8?-.5:-.62;
   cupSL=xs.map(x=>{cupRay.setFromCamera(new THREE.Vector2(x,y),camera);const p=V();if(!cupRay.ray.intersectPlane(cupPl,p))p.set(x*3,0,2);p.y=0;return p});return cupSL}
 function cupsGame(){if(sleeping)wake();gameClear();cupSL=null;const g={kind:'cups',round:0,scene:curScene,busy:true,cups:[]};game=g;if(curScene==='home'&&bush&&bush.visible){const b=bush;tw(.3,k=>b.scale.setScalar(Math.max(.01,1-k)),()=>{if(game===g){b.visible=false;b.scale.setScalar(1)}else b.scale.setScalar(1)})}
   const sl=cupSlots();CUPC.forEach((c,i)=>{const o=cupMesh(c);o.position.copy(sl[i]);o.userData.slot=i;scene.add(o);GAMEHITS.push(o);g.cups.push(o);o.scale.setScalar(.01);setTimeout(()=>tw(.35,k=>o.scale.setScalar(.01+.99*k)),i*120)});
