@@ -93,6 +93,17 @@ button{font:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
 @keyframes win{40%{transform:scale(1.25) rotate(-8deg)}70%{transform:scale(1.1) rotate(6deg)}}
 #pick{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#0003;opacity:0;pointer-events:none;transition:opacity .25s}
 #pick.on{opacity:1;pointer-events:auto}
+#mem{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#0002;opacity:0;pointer-events:none;transition:opacity .3s}#mem.on{opacity:1;pointer-events:auto}
+#mem .pan{position:relative;padding:16px;border-radius:36px;background:#ffffffe8;box-shadow:0 8px 0 #6a4cff,0 16px 40px #0004}
+#mem .grid{display:grid;grid-template-columns:repeat(var(--c),auto);gap:12px}
+#mem .mc{position:relative;width:min(108px,19vw,21vh);height:min(132px,23vw,27vh);border:0;padding:0;background:none;perspective:600px;cursor:pointer}
+#mem .mc span{position:absolute;inset:0;display:grid;place-items:center;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .45s;font-family:system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif}
+#mem .mc .f{background:#f3efff;box-shadow:0 5px 0 #c9bdf5;font-size:min(64px,12vw,15vh);transform:rotateY(180deg)}
+#mem .mc .b{background:linear-gradient(135deg,#8f7bff,#6a4cff);box-shadow:0 5px 0 #4b33c9;font-size:min(40px,8vw,9vh)}
+#mem .mc.up .f{transform:rotateY(0)}#mem .mc.up .b{transform:rotateY(-180deg)}
+#mem .mc.win .f{background:#d9ffd6;box-shadow:0 5px 0 #9fe39a;animation:win .6s}
+@media (max-aspect-ratio:4/5){#mem .grid{grid-template-columns:repeat(2,auto);gap:10px}#mem .mc{width:min(124px,34vw,13vh);height:min(140px,38vw,15.5vh)}#mem .mc .f{font-size:min(70px,18vw,9vh)}}
+#mem .x{position:absolute;top:-14px;right:-14px;width:48px;height:48px;border:0;border-radius:50%;background:#f1f1f1;color:#666;font-size:22px;box-shadow:0 3px 8px #0003}
 #pick .row{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;padding:18px;border-radius:44px;background:#ffffffe8;box-shadow:0 8px 0 #5a9a3a,0 16px 40px #0004;max-width:92vw}
 #pick .row button{width:104px;height:104px;font-size:66px;background:#f3faef;box-shadow:0 5px 0 #cfe6c4}
 @media (max-width:560px){#quiz{bottom:calc(100px + env(safe-area-inset-bottom))}#quiz .card{gap:6px;padding:8px 10px}#quiz .row{gap:8px}#quiz .row button{width:72px;height:72px;font-size:48px}#quiz .rep,#quiz .x{width:40px;height:40px;font-size:20px}#pick .row button{width:84px;height:84px;font-size:52px}}
@@ -155,6 +166,7 @@ button{font:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
 </div>
 <div id="quiz" aria-live="polite"><div class="card"><button class="rep" aria-label="Sesi tekrar çal">🔊</button><div class="row"></div><button class="x" aria-label="Oyunu kapat">✕</button></div></div>
 <div id="pick"><div class="row"></div></div>
+<div id="mem"><div class="pan"><div class="grid"></div><button class="x" aria-label="Oyunu kapat">✕</button></div></div>
 <div id="love" aria-label="Bronti'nin sevgisi"></div>
 <div id="scn" role="group" aria-label="Nereye gidelim?">
   <button data-s="home" aria-label="Bronti'nin bahçesi"></button>
@@ -189,7 +201,7 @@ button{font:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
       <h3>🍎 Yemek ve bakım</h3>
       <ul><li>yemek ye · ham ham · yaprak</li><li>su iç · susadın mı</li><li>banyo yap · yıkan</li><li>baloncuk · köpük</li><li>top oyna</li></ul>
       <h3>🎮 Oyunlar</h3>
-      <ul><li>saklambaç</li><li>renkler · sayalım</li><li>bilmece · kim bu · hangi hayvan</li><li>oyunlar</li></ul>
+      <ul><li>saklambaç</li><li>renkler · sayalım</li><li>bilmece · kim bu · hangi hayvan</li><li>kutu oyunu · elma nerede</li><li>hafıza · kartlar · eşini bul</li><li>oyunlar</li></ul>
       <h3>🎵 Şarkılar</h3>
       <ul><li>şarkı söyle · lalala</li><li>Old MacDonald</li><li>row row row · kayık</li><li>animal ABC · alfabe</li></ul>
       <h3>🌙 Uyku</h3>
@@ -988,7 +1000,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(ac&&ac.
 /* ================= mini games: hide & seek, colours & counting, sound quiz ================= */
 const GAMEHITS=[],WHITS=[];let game=null;
 function clearObjs(){GAMEHITS.splice(0).forEach(o=>tw(.25,k=>o.scale.setScalar(Math.max(.01,1-k)),()=>o.parent&&o.parent.remove(o)))}
-function gameClear(){GAMEHITS.splice(0).forEach(o=>o.parent&&o.parent.remove(o));game=null;$('quiz').classList.remove('on');$('lyr').classList.remove('on');
+function gameClear(){GAMEHITS.splice(0).forEach(o=>o.parent&&o.parent.remove(o));game=null;$('quiz').classList.remove('on');$('mem').classList.remove('on');if(bush&&!bush.visible){bush.visible=true;bush.scale.setScalar(.01);tw(.35,k=>bush.scale.setScalar(.01+.99*k))}$('lyr').classList.remove('on');
   ANIMALS.forEach(A=>{if(A.mode==='hide'){A.mode='idle';A.t=1;A.g.position.y=0;animSpot(A.g.position,A.s)}})}
 function cheer(p){S.bravo();burst('star',p||headPt(),6);addLove(.5);doAct('laugh',1.4);setTimeout(giggle,300)}
 function hmm(){osc('triangle',330,260,0,.22,.22,{lp:1200});osc('triangle',300,230,.26,.3,.2,{lp:1200})}
@@ -1052,6 +1064,50 @@ function quizRound(g){if(game!==g)return;if(g.round>=5){$('quiz').classList.remo
 function quizPick(g,q,b){if(game!==g||g.busy)return;lastTouch=now();audio();
   if(q===g.ans){g.busy=true;b.classList.add('win');cheer();setTimeout(()=>nameCard(q[0]),200);setTimeout(()=>quizRound(g),2300)}
   else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');hmm();setTimeout(()=>{if(game===g)g.ans[2]()},800)}}
+// --- cups (dikkat oyunu): an apple hides under one of three cups, the cups swap, find it
+const CUPC=['#e63946','#3a86ff','#ffd23f'];
+function cupMesh(c){const g=new THREE.Group();g.userData.hit='cup';const m=M(c,.45);
+  const b=new THREE.Mesh(new THREE.CylinderGeometry(.3,.43,.78,28),m);b.position.y=.39;b.castShadow=true;g.add(b);
+  const band=new THREE.Mesh(new THREE.TorusGeometry(.385,.035,8,32),M('#ffffff',.5));band.rotation.x=Math.PI/2;band.position.y=.22;g.add(band);
+  const kn=sph(.1,M('#ffffff',.4),12);kn.position.y=.83;g.add(kn);const hp=hitProxy(.55);hp.position.y=.45;g.add(hp);return g}
+let cupSL=null;const cupRay=new THREE.Raycaster(),cupPl=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+function cupSlots(){if(cupSL)return cupSL;const asp=innerWidth/innerHeight,xs=asp<.8?[-.24,.26,.76]:asp<1.2?[-.42,.06,.54]:[-.4,.05,.5],y=asp<.8?-.5:-.62;
+  cupSL=xs.map(x=>{cupRay.setFromCamera(new THREE.Vector2(x,y),camera);const p=V();if(!cupRay.ray.intersectPlane(cupPl,p))p.set(x*3,0,2);p.y=0;return p});return cupSL}
+function cupsGame(){if(sleeping)wake();gameClear();cupSL=null;const g={kind:'cups',round:0,scene:curScene,busy:true,cups:[]};game=g;if(curScene==='home'&&bush&&bush.visible){const b=bush;tw(.3,k=>b.scale.setScalar(Math.max(.01,1-k)),()=>{if(game===g){b.visible=false;b.scale.setScalar(1)}else b.scale.setScalar(1)})}
+  const sl=cupSlots();CUPC.forEach((c,i)=>{const o=cupMesh(c);o.position.copy(sl[i]);o.userData.slot=i;scene.add(o);GAMEHITS.push(o);g.cups.push(o);o.scale.setScalar(.01);setTimeout(()=>tw(.35,k=>o.scale.setScalar(.01+.99*k)),i*120)});
+  const p=appleMesh();p.visible=false;scene.add(p);GAMEHITS.push(p);g.prize=p;setTimeout(()=>cupsRound(g),700)}
+function cupLift(o,up,d=.35,done){const y0=o.position.y,y1=up?1.05:0;tw(d,k=>o.position.y=y0+(y1-y0)*(1-Math.pow(1-k,2)),done)}
+function cupsRound(g){if(game!==g)return;if(g.round>=3){gameWin();return}g.round++;g.busy=true;g.miss=0;
+  const sl=cupSlots(),win=g.cups[Math.floor(Math.random()*3)];g.win=win;g.prize.position.copy(sl[win.userData.slot]);g.prize.scale.setScalar(1);g.prize.visible=true;
+  lyr('İzle!','👀');S.peek();doAct('peek',1.6);cupLift(win,true,.4);
+  setTimeout(()=>{if(game!==g)return;cupLift(win,false,.35,()=>{g.prize.visible=false;S.pop();setTimeout(()=>cupsShuffle(g,[2,3,4][g.round-1],[.95,.8,.7][g.round-1]),500)})},1700)}
+function cupsShuffle(g,n,d){if(game!==g)return;if(n<=0){g.busy=false;lyr('Elma nerede?','🍎');return}
+  const sl=cupSlots(),a=Math.floor(Math.random()*3),b=(a+1+Math.floor(Math.random()*2))%3;
+  const ca=g.cups.find(o=>o.userData.slot===a),cb=g.cups.find(o=>o.userData.slot===b),pa=sl[a].clone(),pb=sl[b].clone();
+  osc('sine',440,660,0,.18,.12);
+  tw(d,k=>{const e=.5-.5*Math.cos(Math.PI*k),s=Math.sin(Math.PI*k)*.75;ca.position.lerpVectors(pa,pb,e);ca.position.z+=s;cb.position.lerpVectors(pb,pa,e);cb.position.z-=s},
+    ()=>{ca.userData.slot=b;cb.userData.slot=a;ca.position.copy(pb);cb.position.copy(pa);setTimeout(()=>cupsShuffle(g,n-1,d),140)})}
+function cupTap(o){const g=game;if(!g||g.kind!=='cups'||g.busy||g.done)return;g.busy=true;
+  if(o===g.win){g.prize.position.copy(o.position).setY(0);g.prize.visible=true;cupLift(o,true,.35);cheer(o.position.clone().setY(1.3));
+    setTimeout(()=>{if(game!==g)return;const p=g.prize,from=p.position.clone();doAct('eat',1.6);tw(.6,k=>{p.position.lerpVectors(from,mouthPt(),k);p.position.y+=Math.sin(Math.PI*k)*.6;p.scale.setScalar(Math.max(.05,1-.7*k))},()=>{p.visible=false;S.chomp()});cupLift(o,false,.4)},1100);
+    setTimeout(()=>cupsRound(g),2900);return}
+  hmm();cupLift(o,true,.3);wiggle(o,.2);g.miss++;
+  setTimeout(()=>{if(game!==g)return;cupLift(o,false,.3,()=>{g.busy=false;if(g.miss>=2)wiggle(g.win,.15)})},800)}
+// --- memory cards (hafıza): flip two cards, find the pairs
+const MEMS=QUIZ.slice();
+function memGame(){if(sleeping)wake();gameClear();const g={kind:'mem',round:0,scene:curScene};game=g;$('mem').classList.add('on');memRound(g)}
+function memRound(g){if(game!==g)return;if(g.round>=2){$('mem').classList.remove('on');gameWin();return}g.round++;
+  const n=g.round===1?3:4,pick=MEMS.slice().sort(()=>Math.random()-.5).slice(0,n),deck=pick.concat(pick).sort(()=>Math.random()-.5);
+  const grid=$('mem').querySelector('.grid');grid.innerHTML='';grid.style.setProperty('--c',String(n));g.open=[];g.left=n;g.busy=true;
+  deck.forEach(q=>{const b=document.createElement('button');b.className='mc up';b.innerHTML='<span class="f">'+q[1]+'</span><span class="b">⭐</span>';b.setAttribute('aria-label','Kart');b.q=q;
+    b.addEventListener('click',()=>memFlip(g,b));grid.appendChild(b)});
+  lyr('Eşini bul!','🃏');S.peek();
+  setTimeout(()=>{if(game!==g)return;grid.querySelectorAll('.mc').forEach(b=>b.classList.remove('up'));S.whoosh&&S.whoosh();g.busy=false},2400)}
+function memFlip(g,b){if(game!==g||g.busy||b.classList.contains('up'))return;lastTouch=now();audio();b.classList.add('up');osc('sine',660,880,0,.12,.14);g.open.push(b);
+  if(g.open.length<2)return;const [x,y]=g.open;g.open=[];g.busy=true;
+  if(x.q===y.q){setTimeout(()=>{if(game!==g)return;x.classList.add('win');y.classList.add('win');x.q[2]();cheer();g.busy=false;
+      if(--g.left<=0)setTimeout(()=>memRound(g),1800)},350)}
+  else setTimeout(()=>{if(game!==g)return;hmm();x.classList.remove('up');y.classList.remove('up');g.busy=false},1100)}
 function gamesTick(t,dt){const g=game;if(!g)return;if(g.scene&&g.scene!==curScene){gameClear();return}
   if(g.kind==='hide'&&!g.done&&now()>g.hint){g.hint=now()+5000;const e=g.list.find(q=>q.A&&!q.found);if(e)wiggle(e.c,.07)}
   GAMEHITS.forEach((o,i)=>{if(o.userData.hit==='gobj'&&!o.userData.used)o.children[0].position.y=(o.children.length===2?.27:.2)+.04*Math.abs(Math.sin(t*3+i))})}
@@ -1217,16 +1273,19 @@ function qualityTick(){qN++;const ms=now(),el=ms-qT0;if(el<2000)return;const fps
   else if(fps>57&&prNow<PR_MAX){if(++qGood>=5){prNow=Math.min(PR_MAX,prNow+.25);renderer.setPixelRatio(prNow);qGood=0}}else qGood=0}
 
 /* pickers for the toy bar */
-const PICKS={games:[['hide','🙈','Saklambaç'],['colors','🎨','Renkler ve sayılar'],['quiz','🔊','Ses bilmece']],weather:[['sunny','☀️','Güneşli'],['rainy','🌧️','Yağmur'],['snow','❄️','Kar'],['autumn','🍂','Sonbahar']]};
+const PICKS={games:[['hide','🙈','Saklambaç'],['colors','🎨','Renkler ve sayılar'],['quiz','🔊','Ses bilmece'],['cups','🥤','Kutu oyunu'],['memory','🃏','Hafıza kartları']],weather:[['sunny','☀️','Güneşli'],['rainy','🌧️','Yağmur'],['snow','❄️','Kar'],['autumn','🍂','Sonbahar']]};
 function openPick(k){const p=$('pick'),row=p.querySelector('.row');row.innerHTML='';PICKS[k].forEach(([c,e,l])=>{const b=document.createElement('button');b.textContent=e;b.setAttribute('aria-label',l);b.addEventListener('click',ev=>{ev.stopPropagation();p.classList.remove('on');audio();runCmd(c)});row.appendChild(b)});p.classList.add('on');S.pop()}
 $('pick').addEventListener('click',e=>{if(e.target.id==='pick')$('pick').classList.remove('on')});
 $('quiz').querySelector('.rep').addEventListener('click',()=>{audio();if(game&&game.kind==='quiz')game.ans[2]()});
 $('quiz').querySelector('.x').addEventListener('click',()=>gameClear());
+$('mem').querySelector('.x').addEventListener('click',()=>gameClear());
 
 const CMDS=[
   ['hide',t=>/^(saklambaç|saklambac|saklanbaç|ebelemece|kim nerede)/.test(t),'saklambaç'],
   ['colors',t=>/^(renk|sayı|sayi|sayalım|sayma|kaç tane)/.test(t),'renkler · sayalım'],
   ['quiz',t=>/^(bilmece|ses oyunu|kim bu|hangi hayvan|tahmin)/.test(t),'bilmece · kim bu'],
+  ['cups',t=>/^(kutu|bardak|dikkat|elma nerede|hangi kutu)/.test(t),'kutu oyunu · elma nerede'],
+  ['memory',t=>/^(hafıza|hafiza|kart|eşleş|esles|eşini bul|esini bul)/.test(t),'hafıza · kartlar'],
   ['games',t=>/^(oyun$|oyunlar|oyun oyna)/.test(t),'oyunlar'],
   ['bedtime',t=>/^(diş|dis |dişini|fırçala|fircala|pijama|iyi gece|uyku zaman|yatma zaman|yatağa)/.test(t),'diş fırçala · iyi geceler'],
   ['rainy',t=>/^(yağmur|yagmur|şemsiye)/.test(t),'yağmur yağsın'],
@@ -1278,7 +1337,7 @@ const CMDS=[
   ['wolf',t=>/^(kurt|auu|uuu)/.test(t),'kurt · auuu'],
   ['hello',t=>/^(merhaba|selam|bron|pron|naber)/.test(t),'merhaba · selam · Bronti']
 ];
-const CMD_TR={wake:'Uyan',sleep:'Uyu',lie:'Yere yat',flip:'Takla at',cry:'Ağla',laugh:'Gül',sneeze:'Hapşır',sit:'Otur',spin:'Dön',eat:'Yemek ye',dance:'Dans et',jump:'Zıpla',tickle:'Gıdıkla',peek:'Ce-ee',sing:'Şarkı',omd:'Old MacDonald',row:'Row your boat',abc:'Animal ABC',drink:'Su iç',bubble:'Baloncuk',rainbow:'Gökkuşağı',ball:'Top',bath:'Banyo',pet:'Sev',bravo:'Aferin',bird:'Kuş',duck:'Ördek',bunny:'Tavşan',farm:'Çiftliğe git',forest:'Ormana git',home:'Eve git',horse:'At',llama:'Lama',fox:'Tilki',raccoon:'Rakun',panda:'Panda',wolf:'Kurt',pig:'Domuz',sheep:'Koyun',pug:'Köpek',cow:'İnek',bfly:'Kelebek',hello:'Merhaba',hide:'Saklambaç',colors:'Renkler',quiz:'Bilmece',games:'Oyunlar',weather:'Hava',bedtime:'İyi geceler',rainy:'Yağmur',snow:'Kar',autumn:'Sonbahar',sunny:'Güneş'};
+const CMD_TR={wake:'Uyan',sleep:'Uyu',lie:'Yere yat',flip:'Takla at',cry:'Ağla',laugh:'Gül',sneeze:'Hapşır',sit:'Otur',spin:'Dön',eat:'Yemek ye',dance:'Dans et',jump:'Zıpla',tickle:'Gıdıkla',peek:'Ce-ee',sing:'Şarkı',omd:'Old MacDonald',row:'Row your boat',abc:'Animal ABC',drink:'Su iç',bubble:'Baloncuk',rainbow:'Gökkuşağı',ball:'Top',bath:'Banyo',pet:'Sev',bravo:'Aferin',bird:'Kuş',duck:'Ördek',bunny:'Tavşan',farm:'Çiftliğe git',forest:'Ormana git',home:'Eve git',horse:'At',llama:'Lama',fox:'Tilki',raccoon:'Rakun',panda:'Panda',wolf:'Kurt',pig:'Domuz',sheep:'Koyun',pug:'Köpek',cow:'İnek',bfly:'Kelebek',hello:'Merhaba',hide:'Saklambaç',colors:'Renkler',quiz:'Bilmece',cups:'Kutu oyunu',memory:'Hafıza',games:'Oyunlar',weather:'Hava',bedtime:'İyi geceler',rainy:'Yağmur',snow:'Kar',autumn:'Sonbahar',sunny:'Güneş'};
 const cmdLast={};
 function runCmd(name){
   lastCmd=now();lastTouch=now();if(locked)return;
@@ -1288,7 +1347,7 @@ function runCmd(name){
   if(name==='wake')return wake();
   if(sleeping){wake();setTimeout(()=>runCmd(name),1500);return}
   const AN=n=>()=>animalDo(n),homeOnly=fn=>()=>curScene==='home'?fn():goScene('home',fn);
-  ({farm:()=>goScene('farm'),forest:()=>goScene('forest'),home:()=>goScene('home'),pig:AN('pig'),sheep:AN('sheep'),pug:AN('pug'),cow:AN('cow'),horse:AN('horse'),llama:AN('llama'),fox:AN('fox'),raccoon:AN('raccoon'),panda:AN('panda'),wolf:AN('wolf'),lie:lieDown,flip,cry,laugh,sneeze,sit,spin,eat:()=>curScene==='home'?feedLeaf():snack(),dance,jump,tickle:()=>tickle(headPt(-1.2)),peek,sing:singSong,omd:()=>playSong(songOMD()),row:()=>playSong(songRow()),abc:()=>playSong(songABC()),drink:homeOnly(drink),bubble:blowBubbles,rainbow:()=>{rainbow(10);S.sparkle();doAct('pet',1.6);burst('star',headPt(),5)},ball:ballStart,bath,pet,bravo,hello,bird:homeOnly(()=>birdDo()),duck:homeOnly(duckDo),bunny:()=>curScene==='home'?bunnyDo():animalDo('bunny'),bfly:homeOnly(bflyDo),hide:hideSeek,colors:colorGame,quiz:quizGame,games:()=>openPick('games'),weather:()=>openPick('weather'),bedtime,rainy:()=>setWeather('rain'),snow:()=>setWeather('snow'),autumn:()=>setWeather('autumn'),sunny:()=>setWeather('sun')})[name]();
+  ({farm:()=>goScene('farm'),forest:()=>goScene('forest'),home:()=>goScene('home'),pig:AN('pig'),sheep:AN('sheep'),pug:AN('pug'),cow:AN('cow'),horse:AN('horse'),llama:AN('llama'),fox:AN('fox'),raccoon:AN('raccoon'),panda:AN('panda'),wolf:AN('wolf'),lie:lieDown,flip,cry,laugh,sneeze,sit,spin,eat:()=>curScene==='home'?feedLeaf():snack(),dance,jump,tickle:()=>tickle(headPt(-1.2)),peek,sing:singSong,omd:()=>playSong(songOMD()),row:()=>playSong(songRow()),abc:()=>playSong(songABC()),drink:homeOnly(drink),bubble:blowBubbles,rainbow:()=>{rainbow(10);S.sparkle();doAct('pet',1.6);burst('star',headPt(),5)},ball:ballStart,bath,pet,bravo,hello,bird:homeOnly(()=>birdDo()),duck:homeOnly(duckDo),bunny:()=>curScene==='home'?bunnyDo():animalDo('bunny'),bfly:homeOnly(bflyDo),hide:hideSeek,colors:colorGame,quiz:quizGame,cups:cupsGame,memory:memGame,games:()=>openPick('games'),weather:()=>openPick('weather'),bedtime,rainy:()=>setWeather('rain'),snow:()=>setWeather('snow'),autumn:()=>setWeather('autumn'),sunny:()=>setWeather('sun')})[name]();
 }
 
 /* ================= touch ================= */
@@ -1297,6 +1356,7 @@ function hitTest(cx,cy,brontiOnly){
   const r=canvas.getBoundingClientRect();ndc.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);
   ray.setFromCamera(ndc,camera);
   const hits=ray.intersectObjects(brontiOnly?[holder]:[...(want&&wantSpr.visible?[wantSpr]:[]),holder,sunG,...(curScene==='home'?[tree,pond,bush,bfly,...flowers.map(f=>f.g)]:[]),...GAMEHITS,...WHITS,...(curScene==="farm"&&barnG?[barnG,millG]:[]),...ANIMALS.filter(A=>A.ready&&A.s===curScene&&A.g.visible).map(A=>A.g),bubG,...(ball?[ball.m]:[])],true);
+  if(game&&game.kind==='cups')for(const h of hits){let x=h.object;while(x&&!x.userData.hit&&x.parent)x=x.parent;if(x&&x.userData.hit==='cup')return{k:'cup',o:x,pt:h.point}}
   for(const h of hits){let x=h.object;while(x&&!x.userData.hit&&x!==holder&&x.parent)x=x.parent;
     if(x===holder||isIn(h.object,holder)){const lp=model.worldToLocal(h.point.clone());return{k:lp.y>1.95?'head':lp.x<-.65?'tail':'body',o:null,pt:h.point}}
     if(x&&x.userData.hit)return{k:x.userData.hit,o:x,pt:h.point}}
@@ -1344,6 +1404,7 @@ canvas.addEventListener('pointerdown',e=>{
     case 'want':return wantDone(true);
     case 'hide':return hideTap(o);
     case 'gobj':return gobjTap(o);
+    case 'cup':return cupTap(o);
     case 'barn':return barnTap();
     case 'mill':return millTap();
     case 'snowman':return snowmanTap(o);
