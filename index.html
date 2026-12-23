@@ -1290,7 +1290,7 @@ const CMDS=[
   ['bedtime',t=>/^(diş|dis |dişini|fırçala|fircala|pijama|iyi gece|uyku zaman|yatma zaman|yatağa)/.test(t),'diş fırçala · iyi geceler'],
   ['rainy',t=>/^(yağmur|yagmur|şemsiye)/.test(t),'yağmur yağsın'],
   ['snow',t=>/^(kar$|kar |karlar|kış|kis$|kardan)/.test(t),'kar yağsın · kardan adam'],
-  ['autumn',t=>/^(sonbahar|son bahar|güz|yaprak dök)/.test(t),'sonbahar'],
+  ['autumn',t=>/^(sonbahar|son bahar|güz$|güz mevsim|yaprak dök)/.test(t),'sonbahar'],
   ['sunny',t=>/^(güneş|gunes|yaz$|bahar|ilkbahar)/.test(t),'güneş açsın'],
   ['weather',t=>/^(hava)/.test(t),'hava durumu'],
   ['rainbow',t=>/^(gökkuş|gokkus|gökkus|gökküş)/.test(t),'gökkuşağı'],
@@ -1492,13 +1492,29 @@ function needTap(){recBlocked=true;if(!earOn||!rec)return;if(!tapHint){tapHint=t
 /* iPhone only lets listening (re)start from a tap: every tap anywhere restarts it if it stopped */
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#ear,#pm'))return;if(earOn&&rec&&!recLive){recBlocked=false;try{rec.start()}catch(err){}}},true);
 function setEarUI(){$('ear').classList.toggle('on',earOn);$('ear').setAttribute('aria-pressed',earOn?'true':'false')}
-function handleText(txt,key){
+/* command matching: single words, word groups ("elma nerede"), Turkish letters optional (zipla = zıpla), suffixes and small slips (zıplasın, tavsan) */
+const FOLD=s=>s.replace(/ı/g,'i').replace(/i̇/g,'i').replace(/ş/g,'s').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ö/g,'o').replace(/ü/g,'u').replace(/[âà]/g,'a').replace(/[îì]/g,'i').replace(/[ûù]/g,'u');
+const FUZSTOP=new Set(['gidelim','yagsin','acsin','soyle','oyna','oyunu','durumu','adam','nerede','seni','kartlar','bronti']);
+let FUZ=null;
+function fuzList(){if(FUZ)return FUZ;FUZ=[];for(const [name,,label] of CMDS){if(!label)continue;
+  for(const w0 of label.toLocaleLowerCase('tr-TR').split(/[·\s,]+/)){const w=FOLD(w0.replace(/[^\p{L}]/gu,''));if(w.length>=4&&!FUZSTOP.has(w)&&!FUZ.some(x=>x[0]===w))FUZ.push([w,name])}}return FUZ}
+function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;let p=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+function matchCmds(txt,skip){
   const norm=txt.toLocaleLowerCase('tr-TR').replace(/[^\p{L}\s]/gu,' ');
-  const toks=norm.split(/\s+/).filter(Boolean);if(!toks.length)return;
+  const toks=norm.split(/\s+/).filter(Boolean);if(!toks.length)return null;
+  const ft=toks.map(FOLD),cand=[...toks,...ft],phr=[];
+  for(let i=0;i<toks.length-1;i++){phr.push(toks.slice(i).join(' '),ft.slice(i).join(' '))}
+  for(const [name,fn] of CMDS){if(skip&&skip.has(name))continue;if(cand.some(fn)||phr.some(fn))return name}
+  const L=fuzList();
+  for(const t of ft){if(t.length<4)continue;
+    for(const [w,name] of L){if(skip&&skip.has(name))continue;
+      if((t.startsWith(w)&&t.length-w.length<=5)||(w.length>=5&&t.length>w.length&&t.startsWith(w.slice(0,-1))&&t.length-w.length<=4)||(w.length>=5&&w.startsWith(t))||(t[0]===w[0]&&lev(t,w)<=(w.length>=9?2:1)))return name}}
+  return null}
+function handleText(txt,key){
   let set=fired.get(key);if(!set){set=new Set();fired.set(key,set);if(fired.size>60)fired.delete(fired.keys().next().value)}
-  for(const [name,fn] of CMDS){if(set.has(name))continue;
-    if(toks.some(fn)){set.add(name);if(now()-(cmdLast[name]||0)<1200)return;cmdLast[name]=now();caption(txt.split(/\s+/).slice(-4).join(' '));runCmd(name);return}}
-}
+  const name=matchCmds(txt,set);if(!name)return;
+  set.add(name);if(now()-(cmdLast[name]||0)<1200)return;cmdLast[name]=now();caption(txt.split(/\s+/).slice(-4).join(' '));runCmd(name)}
 function startSpeech(){
   if(!SR)return false;
   recEver=false;recLive=false;tapHint=false;recBlocked=false;
